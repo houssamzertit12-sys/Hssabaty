@@ -153,11 +153,10 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:18px}
 
 <section id="purchase" class="panel hidden">
 <h2>شراء بضاعة من رابح</h2>
-<div class="formgrid">
-  <div><label>المنتج</label><select id="purchaseProduct"></select></div>
-  <div><label>الكمية</label><input id="purchaseQty" type="number" min="1" value="1"></div>
-</div>
-<label>سعر الشراء للوحدة</label><input id="purchasePrice" type="number" min="0">
+<h3>المنتجات المشتراة</h3>
+<div id="purchaseLines"></div>
+<button class="secondary" onclick="addPurchaseLine()">＋ إضافة منتج آخر</button>
+<div class="hint" id="purchaseTotal">المجموع: 0 دج</div>
 <button class="primary" onclick="addPurchase()">حفظ الشراء</button>
 </section>
 
@@ -783,7 +782,54 @@ function init(){
   renderWeekly();
   if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
 }
-init();
+/* ===== تعديل: شراء من رابح بمنتجات متعددة ===== */
+function addPurchaseLine(){
+  const wrap=document.createElement('div');
+  wrap.className='formgrid purchase-line';
+  wrap.style.marginTop='8px';
+  wrap.innerHTML=`<div><label>المنتج</label><select class="pprod" onchange="updatePurchaseTotal()">${data.products.map(p=>`<option>${p}</option>`).join('')}</select></div><div><label>الكمية</label><input class="pqty" type="number" min="1" value="1" oninput="updatePurchaseTotal()"></div><div style="grid-column:1/-1"><button class="danger mini" type="button" onclick="this.closest('.purchase-line').remove();updatePurchaseTotal()">حذف السطر</button></div>`;
+  const box=document.getElementById('purchaseLines');
+  if(box) box.appendChild(wrap);
+  updatePurchaseTotal();
+}
+function updatePurchaseTotal(){
+  let total=0;
+  document.querySelectorAll('.purchase-line').forEach(row=>{
+    const p=row.querySelector('.pprod').value;
+    const q=Number(row.querySelector('.pqty').value)||0;
+    total+=q*(data.costs[p]||0);
+  });
+  const el=document.getElementById('purchaseTotal');
+  if(el) el.textContent='المجموع: '+money(total);
+}
+function addPurchase(){
+  const lines=[...document.querySelectorAll('.purchase-line')];
+  if(!lines.length) return alert('أضف منتجاً واحداً على الأقل');
+  const items=[];let totalSum=0;
+  for(const row of lines){
+    const p=row.querySelector('.pprod').value;
+    const q=Number(row.querySelector('.pqty').value);
+    if(q<=0) return alert('تحقق من الكميات');
+    const price=data.costs[p]||0;
+    const total=q*price;
+    totalSum+=total;
+    items.push({product:p,qty:q,price,total});
+  }
+  data.entries.unshift({
+    id:uid(),type:'purchase',
+    date:new Date().toLocaleString('ar-DZ'),
+    iso:todayISO(),
+    items:items,
+    product:items.map(it=>it.product).join(' + '),
+    qty:items.reduce((v,it)=>v+it.qty,0),
+    price:0,
+    total:totalSum
+  });
+  save();
+  alert('تم حفظ الشراء: '+money(totalSum));
+  show('records');
+}
+  init();
 </script>
 </body>
 </html>
