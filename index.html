@@ -765,7 +765,12 @@ function init(){
   fillSelect('dailyCustomer',data.customers);
   fillSelect('saleProduct',data.products);
   fillSelect('purchaseProduct',data.products);
-  $('dailyCustomer').addEventListener('change',updateDailyTotal);
+  $('dailyCustomer').addEventListener('change',function(){
+  $('dailyLines').innerHTML='';
+  addDailyLine();
+  $('dailyPaid').value='';
+  updateDailyTotal();
+});
   $('saleCustomer').addEventListener('change',updateSalePrice);
   $('saleProduct').addEventListener('change',updateSalePrice);
   $('purchaseProduct').addEventListener('change',updatePurchasePrice);
