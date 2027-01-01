@@ -20,6 +20,7 @@ main{max-width:760px;margin:auto;padding:14px}
 .metric strong{display:block;font-size:20px;margin-top:5px}
 .metric small{color:var(--muted);font-size:11px}
 .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.actions .panel{grid-column:1 / -1}
 .action{display:flex;align-items:center;gap:10px;text-align:right;font:inherit;cursor:pointer;color:var(--ink);min-height:68px;transition:background .2s,color .2s}
 .action b{font-size:14px}
 .ico{width:36px;height:36px;display:grid;place-items:center;background:#edf2ff;border-radius:11px;font-size:19px}
@@ -132,7 +133,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:18px}
 
 <section id="weekly" class="panel hidden">
 <h2>ملخص الأسبوع</h2>
-<label>اختر يوماً من الأسبوع</label><input id="weekDate" type="date" onchange="renderWeekly()">
+<label>اختر يوماً من الأسبوع (الجمعة إلى الخميس)</label><input id="weekDate" type="date" onchange="renderWeekly()">
 <div id="weeklySummary"></div>
 </section>
 
@@ -208,7 +209,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:18px}
 <label>اختر الحساب</label>
 <select id="printTarget"></select>
 <div id="printWeeklyWrap">
-  <label>اختر يوماً من الأسبوع</label>
+  <label>اختر يوماً من الأسبوع (الجمعة إلى الخميس)</label>
   <input id="printWeekDate" type="date">
 </div>
 <div id="printTotalWrap" class="hidden">
@@ -289,24 +290,18 @@ function fillSelect(id,arr){const el=$(id);if(!el)return;el.innerHTML=arr.map(x=
 function show(id){
   const el=$(id);
   const btn=document.querySelector(`.action[data-target="${id}"]`);
-  const actions=document.querySelector('.actions');
   if(!el) return;
   if(!el.classList.contains('hidden')){
     el.classList.add('hidden');
     if(btn) btn.classList.remove('active-btn');
-    if(el.dataset.moved==='1'){ actions.insertAdjacentElement('afterend',el); el.dataset.moved='0'; }
     return;
   }
-  document.querySelectorAll('main>section.panel').forEach(x=>{
-    x.classList.add('hidden');
-    if(x.dataset.moved==='1'){ actions.insertAdjacentElement('afterend',x); x.dataset.moved='0'; }
-  });
+  document.querySelectorAll('main>section.panel').forEach(x=>x.classList.add('hidden'));
   document.querySelectorAll('.action').forEach(b=>b.classList.remove('active-btn'));
   el.classList.remove('hidden');
   if(btn){
     btn.classList.add('active-btn');
-    actions.insertAdjacentElement('afterend',el);
-    el.dataset.moved='1';
+    btn.insertAdjacentElement('afterend', el);
   }
   if(id==='sale') updateSalePrice();
   if(id==='purchase') updatePurchasePrice();
@@ -316,7 +311,7 @@ function show(id){
   if(id==='print') renderPrintOptions();
   if(id==='records') renderRecords();
 }
-
+  
 function updateSalePrice(){
   const c=$('saleCustomer').value,p=$('saleProduct').value;
   const price=data.prices[c]?.[p]??0;
@@ -502,8 +497,9 @@ function saveDailySales(){
 
 function weekRange(chosen){
   const d=new Date((chosen||todayISO())+'T12:00:00');
-  const day=(d.getDay()+6)%7;
-  const start=new Date(d);start.setDate(d.getDate()-day);
+  const dow=d.getDay();
+  const daysSinceFriday=(dow+2)%7;
+  const start=new Date(d);start.setDate(d.getDate()-daysSinceFriday);
   const end=new Date(start);end.setDate(start.getDate()+6);
   const iso=x=>new Date(x.getTime()-x.getTimezoneOffset()*60000).toISOString().slice(0,10);
   return {a:iso(start),z:iso(end)};
@@ -679,6 +675,7 @@ function renderDaysTable(days){
   });
   return html;
 }
+  
 function generateWeeklyPrint(target){
   const chosen=$('printWeekDate').value||todayISO();
   const {a,z}=weekRange(chosen);
