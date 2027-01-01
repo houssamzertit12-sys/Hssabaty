@@ -1,0 +1,847 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#172b4d">
+<title>حساباتي التجارية</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f3f5f9;--card:#fff;--ink:#172033;--muted:#6b7280;--blue:#2457d6;--green:#12805c;--red:#c43d4b;--line:#e5e9f0;--gold:#b8860b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:var(--ink);padding-bottom:20px}
+header{background:#172b4d;color:white;padding:20px 16px 24px;border-radius:0 0 22px 22px}
+header h1{margin:0;font-size:22px}
+header p{margin:6px 0 0;color:#d8e2f2;font-size:13px}
+main{max-width:760px;margin:auto;padding:14px}
+.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:-5px}
+.metric,.panel,.action{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:14px}
+.metric span{display:block;color:var(--muted);font-size:12px}
+.metric strong{display:block;font-size:20px;margin-top:5px}
+.metric small{color:var(--muted);font-size:11px}
+.actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.action{display:flex;align-items:center;gap:10px;text-align:right;font:inherit;cursor:pointer;color:var(--ink);min-height:68px}
+.action b{font-size:14px}
+.ico{width:36px;height:36px;display:grid;place-items:center;background:#edf2ff;border-radius:11px;font-size:19px}
+.panel{margin:12px 0}
+.panel h2{font-size:17px;margin:0 0 12px}
+.panel h3{font-size:15px;margin:14px 0 8px;color:#374151}
+label{display:block;font-size:13px;color:#4b5563;margin:10px 0 5px}
+input,select{width:100%;padding:12px;border:1px solid #d7deea;border-radius:10px;background:white;font:inherit;font-size:15px;color:var(--ink)}
+button.primary{width:100%;border:0;border-radius:11px;background:var(--blue);color:white;padding:13px;font:inherit;font-weight:700;margin-top:14px;cursor:pointer}
+button.secondary{border:1px solid var(--line);background:white;border-radius:9px;padding:9px 12px;font:inherit;cursor:pointer;margin:2px}
+button.danger{border:1px solid #f0c8cd;background:#fff5f6;color:#b42332;border-radius:9px;padding:9px 12px;font:inherit;cursor:pointer}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hint{font-size:12px;color:var(--muted);margin-top:8px}
+.tabs{display:flex;gap:8px;overflow:auto;margin:12px 0}
+.tabs button{white-space:nowrap}
+.tabs button.active{background:#172b4d;color:white;border-color:#172b4d}
+.hidden{display:none!important}
+.entry{padding:11px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;font-size:13px;align-items:flex-start}
+.entry:last-child{border:0}
+.entry small{display:block;color:var(--muted);margin-top:3px}
+.amount{font-weight:700;white-space:nowrap}
+.green{color:var(--green)}
+.red{color:var(--red)}
+.customer{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;align-items:center}
+.customer:last-child{border:0}
+.empty{color:var(--muted);font-size:13px;text-align:center;padding:18px}
+.row{display:flex;gap:6px;align-items:center}
+.row input{flex:1}
+.mini{padding:7px 10px;font-size:12px}
+.badge{display:inline-block;background:#eef2ff;color:#3730a3;border-radius:6px;padding:2px 7px;font-size:11px;margin-right:4px}
+.badge.red{background:#fef2f2;color:#b91c1c}
+.badge.green{background:#ecfdf5;color:#047857}
+.big{font-size:22px;font-weight:800}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:18px}
+/* accordion */
+.acc{border:1px solid #c7d2fe;border-radius:12px;margin:10px 0;overflow:hidden;background:#fafbff}
+.acc-head{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;cursor:pointer;font-weight:700;font-size:15px;background:#eef2ff;color:#1e3a8a;transition:background .2s,color .2s;user-select:none}
+.acc-head:hover{background:#e0e7ff}
+.acc.open .acc-head{background:#172b4d;color:#fff}
+.acc-head .arrow{font-size:12px;transition:transform .2s}
+.acc.open .acc-head .arrow{transform:rotate(180deg)}
+.acc-body{display:none;padding:12px 14px;background:#fff}
+.acc.open .acc-body{display:block}
+@media(max-width:420px){.metric strong{font-size:17px}.formgrid{grid-template-columns:1fr}}
+@media print{
+  body{background:white}
+  header,.actions,.tabs,.no-print,footer{display:none!important}
+  .panel{page-break-inside:avoid;border:0;padding:0}
+  #printArea{display:block!important}
+}
+#printArea{display:none}
+.print-sheet{font-family:Tahoma,Arial,sans-serif;color:#000;max-width:100%;padding:10px;font-size:12px}
+.print-sheet h1{font-size:20px;text-align:center;margin:0 0 4px}
+.print-sheet .sub{text-align:center;font-size:12px;margin-bottom:14px;color:#333}
+.print-sheet table{width:100%;border-collapse:collapse;font-size:12px;margin:6px 0}
+.print-sheet th,.print-sheet td{border:1px solid #999;padding:6px 8px;text-align:right}
+.print-sheet th{background:#eee;font-weight:700}
+.print-sheet .day-block{margin:10px 0;page-break-inside:avoid}
+.print-sheet .day-header{background:#172b4d;color:white;padding:5px 10px;font-weight:700;font-size:13px;border-radius:4px 4px 0 0}
+.print-sheet .day-total{background:#f3f4f6;font-weight:700;text-align:left;padding:5px 10px;border:1px solid #999;border-top:0}
+.print-sheet .totals td{border:0;padding:4px 8px}
+.print-sheet .totals .lbl{text-align:left;font-weight:700}
+.print-sheet .totals .val{text-align:right;font-weight:800}
+.print-sheet .final{border-top:2px solid #000;font-size:15px;color:#000}
+.print-sheet .old-debt{background:#fffbe6;border:1px dashed #b8860b;padding:8px;margin:8px 0}
+.print-sheet .thanks{text-align:center;margin-top:18px;font-size:12px;color:#333}
+</style>
+</head><body>
+<header>
+  <h1>دفتر حساباتي التجارية</h1>
+  <p>المبيعات • الديون • القبض والدفع • الربح</p>
+</header>
+<main>
+
+<section class="metrics">
+  <div class="metric"><span>ربح المبيعات المسجلة</span><strong id="profit">0 دج</strong><small>قبل المصاريف</small></div>
+  <div class="metric"><span>ديون المطاعم عندك</span><strong id="receivables">0 دج</strong><small>شامل الدين القديم</small></div>
+  <div class="metric"><span>حساب رابح</span><strong id="payables">0 دج</strong><small id="payablesLabel">المستحق لرابح</small></div>
+  <div class="metric"><span>صافي الربح بعد المصاريف</span><strong id="net">0 دج</strong><small>حسب العمليات المسجلة</small></div>
+</section>
+
+<div class="actions">
+  <button class="action" onclick="show('daily')"><span class="ico">🗓️</span><b>مبيعات اليوم</b></button>
+  <button class="action" onclick="show('weekly')"><span class="ico">📊</span><b>ملخص الأسبوع</b></button>
+  <button class="action" onclick="show('sale')"><span class="ico">🧾</span><b>بيع مفرد</b></button>
+  <button class="action" onclick="show('purchase')"><span class="ico">📦</span><b>شراء من رابح</b></button>
+  <button class="action" onclick="show('receipt')"><span class="ico">💵</span><b>قبض من مطعم</b></button>
+  <button class="action" onclick="show('payment')"><span class="ico">🤝</span><b>دفع لرابح</b></button>
+  <button class="action" onclick="show('expense')"><span class="ico">💸</span><b>تسجيل مصروف</b></button>
+  <button class="action" onclick="show('records')"><span class="ico">📚</span><b>سجل العمليات</b></button>
+  <button class="action" onclick="show('print')"><span class="ico">🖨️</span><b>كشف حساب للطباعة</b></button>
+  <button class="action" onclick="show('customers')"><span class="ico">🏪</span><b>المطاعم والأسعار</b></button>
+  <button class="action" onclick="show('supplier')"><span class="ico">👤</span><b>إعدادات رابح</b></button>
+  <button class="action" onclick="show('settings')"><span class="ico">⚙️</span><b>الإعدادات والنسخ</b></button>
+</div>
+
+<section id="daily" class="panel hidden">
+<h2>تسجيل مبيعات يوم كامل</h2>
+<label>تاريخ المبيعات</label><input id="dailyDate" type="date">
+<label>المطعم</label><select id="dailyCustomer"></select>
+<h3>المنتجات المباعة لهذا اليوم</h3>
+<div id="dailyLines"></div>
+<button class="secondary" onclick="addDailyLine()">＋ إضافة منتج آخر</button>
+<div class="weekbox" style="margin-top:10px">
+  <div class="customer"><span><b>مجموع مبيعات اليوم</b></span><b class="big green" id="dailyTotal">0 دج</b></div>
+</div>
+<label>دفع المطعم اليوم (اختياري — يُخصم من الحساب الكلي)</label>
+<input id="dailyPaid" type="number" min="0" placeholder="0">
+<div class="hint">إذا تركته فارغاً، يُضاف كامل المبلغ إلى دين المطعم. إذا دفع جزءاً أو كلاً، يُخصم من الحساب الكلي.</div>
+<button class="primary" onclick="saveDailySales()">حفظ مبيعات هذا المطعم</button>
+<p class="hint">إذا بعت لمطعم آخر في نفس اليوم، أضف له مبيعاته بشكل مستقل.</p>
+</section>
+
+<section id="weekly" class="panel hidden">
+<h2>ملخص الأسبوع</h2>
+<label>اختر يوماً من الأسبوع المطلوب</label><input id="weekDate" type="date" onchange="renderWeekly()">
+<div id="weeklySummary"></div>
+</section>
+
+<section id="sale" class="panel hidden">
+<h2>تسجيل بيع للمطعم (عملية مفردة)</h2>
+<div class="formgrid">
+  <div><label>المطعم</label><select id="saleCustomer"></select></div>
+  <div><label>المنتج</label><select id="saleProduct"></select></div>
+</div>
+<div class="formgrid">
+  <div><label>الكمية</label><input id="saleQty" type="number" min="1" step="1" value="1"></div>
+  <div><label>سعر البيع للوحدة (دج)</label><input id="salePrice" type="number" min="0"></div>
+</div>
+<div class="hint" id="saleHint"></div>
+<button class="primary" onclick="addSale()">حفظ البيع</button>
+</section>
+
+<section id="purchase" class="panel hidden">
+<h2>شراء بضاعة من رابح</h2>
+<div class="formgrid">
+  <div><label>المنتج</label><select id="purchaseProduct"></select></div>
+  <div><label>الكمية</label><input id="purchaseQty" type="number" min="1" value="1"></div>
+</div>
+<label>سعر الشراء للوحدة (دج)</label><input id="purchasePrice" type="number" min="0">
+<div class="hint">تُضاف قيمة الشراء إلى الدين لرابح.</div>
+<button class="primary" onclick="addPurchase()">حفظ الشراء</button>
+</section>
+
+<section id="receipt" class="panel hidden">
+<h2>قبض مبلغ من مطعم</h2>
+<label>المطعم</label><select id="receiptCustomer"></select>
+<label>المبلغ المقبوض (دج)</label><input id="receiptAmount" type="number" min="1">
+<button class="primary" onclick="addReceipt()">حفظ القبض</button>
+</section>
+
+<section id="payment" class="panel hidden">
+<h2>دفع مبلغ لرابح</h2>
+<label>المبلغ المدفوع (دج)</label><input id="paymentAmount" type="number" min="1">
+<div class="hint">إذا دفعت أكثر من الدين، يُحسب الفارق تلقائياً كرصيد لك عند رابح.</div>
+<button class="primary" onclick="addPayment()">حفظ الدفع</button>
+</section>
+
+<section id="expense" class="panel hidden">
+<h2>تسجيل مصروف</h2>
+<label>نوع المصروف</label><input id="expenseName" placeholder="مثال: نقل، وقود، أكياس">
+<label>المبلغ (دج)</label><input id="expenseAmount" type="number" min="1">
+<button class="primary" onclick="addExpense()">حفظ المصروف</button>
+</section>
+
+<section id="records" class="panel hidden">
+<h2>سجل العمليات</h2>
+<div class="formgrid">
+  <div><label>فلترة النوع</label>
+    <select id="filterType" onchange="renderRecords()">
+      <option value="">الكل</option>
+      <option value="sale">مبيعات</option>
+      <option value="purchase">شراء</option>
+      <option value="receipt">قبض</option>
+      <option value="payment">دفع</option>
+      <option value="expense">مصاريف</option>
+    </select>
+  </div>
+  <div><label>فلترة المطعم</label><select id="filterCustomer" onchange="renderRecords()"><option value="">الكل</option></select></div>
+</div>
+<label>بحث</label><input id="filterText" placeholder="ابحث في البيان..." oninput="renderRecords()">
+<div id="recordsList"></div>
+</section>
+
+<section id="print" class="panel hidden">
+<h2>كشف حساب للطباعة</h2>
+<label>نوع الكشف</label>
+<select id="printMode" onchange="renderPrintOptions()">
+  <option value="weekly">كشف أسبوعي (تفصيل كل يوم)</option>
+  <option value="total">كشف كلي (ملخص إجمالي + الدين القديم)</option>
+</select>
+<label>اختر الحساب</label>
+<select id="printTarget"></select>
+<div id="printWeeklyWrap">
+  <label>اختر يوماً من الأسبوع المطلوب</label>
+  <input id="printWeekDate" type="date">
+</div>
+<div id="printTotalWrap" class="hidden">
+  <div class="hint">يطبع ملخصاً إجمالياً: الدين القديم + كل المبيعات/المشتريات − كل الدفعات = المتبقي الكلي</div>
+</div>
+<button class="primary" onclick="generatePrint()">معاينة وطباعة</button>
+<div id="printPreview" style="margin-top:14px"></div>
+</section>
+
+<section id="customers" class="panel hidden">
+<h2>المطاعم والأسعار والديون القديمة</h2>
+<div id="customersEditor"></div>
+<button class="secondary" onclick="addCustomerRow()">＋ إضافة مطعم جديد</button>
+</section>
+
+<section id="supplier" class="panel hidden">
+<h2>إعدادات رابح (المورد)</h2>
+<div class="hint">في عملك، أنت تشتري من رابح ثم تدفع له. لذلك الدين دائماً <b>عليك</b> (أنت من يجب أن يدفع). إذا دفعت أكثر من الدين، يُكتب تلقائياً أن رابح يدين لك بالزيادة.</div>
+<label>دين قديم لرابح (أنا مدين له من قبل)</label>
+<input id="supOldDebt" type="number" min="0" placeholder="0">
+<div class="hint">هذا المبلغ من قبل استخدام التطبيق — يُضاف إلى حسابك عند رابح، ولا يُحسب كربح ولا كمصروف.</div>
+<button class="primary" onclick="saveSupplierOld()">حفظ الدين القديم</button>
+<div class="hint" id="supplierOldSummary"></div>
+<h3>أسعار الشراء من رابح</h3>
+<div id="productsEditor"></div>
+<button class="secondary" onclick="addProductRow()">＋ إضافة منتج جديد</button>
+</section>
+
+<section id="settings" class="panel hidden">
+<h2>الإعدادات والنسخ الاحتياطي</h2>
+<button class="secondary" onclick="exportData()">تصدير نسخة احتياطية</button>
+<button class="secondary" onclick="document.getElementById('importFile').click()">استيراد نسخة</button>
+<input id="importFile" type="file" accept="application/json" class="hidden" onchange="importData(event)">
+<button class="danger" onclick="clearData()" style="margin-top:10px">مسح جميع البيانات</button>
+<p class="hint" style="margin-top:14px">بياناتك محفوظة في متصفح الهاتف. صدّر نسخة أسبوعياً واحتفظ بها في مكان آمن.</p>
+</section>
+
+<section class="panel">
+<h2>حساب كل مطعم</h2>
+<div id="customerBalances"></div>
+</section>
+
+<footer>بياناتك محفوظة في هذا المتصفح على هذا الجهاز. صدّر نسخة احتياطية بانتظام.</footer>
+</main>
+<div id="printArea"></div>
+<script>
+const DEFAULT_DATA = {
+  customers: ['مشاوي الجيجلي','شواي السلام','شواي البركة','شواي الرياض'],
+  products: ['شيش كباب','ملفوف'],
+  costs: {'شيش كباب':700,'ملفوف':900},
+  prices: {
+    'مشاوي الجيجلي': {'شيش كباب':900,'ملفوف':1000},
+    'شواي السلام':   {'شيش كباب':950,'ملفوف':1050},
+    'شواي البركة':   {'شيش كباب':950,'ملفوف':1050},
+    'شواي الرياض':   {'شيش كباب':950,'ملفوف':1050}
+  },
+  oldDebt: {},
+  supplierOldDebt: 0,
+  entries: []
+};
+const STORAGE_KEY = 'tradeBookV4';
+let data = loadData();
+function loadData(){
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const d = JSON.parse(raw);
+      if (d && Array.isArray(d.entries)) {
+        return Object.assign({}, JSON.parse(JSON.stringify(DEFAULT_DATA)), d);
+      }
+    }
+  } catch(e){}
+  return JSON.parse(JSON.stringify(DEFAULT_DATA));
+}
+const $ = id => document.getElementById(id);
+const money = n => Math.round(n||0).toLocaleString('fr-FR') + ' دج';
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now()+'-'+Math.random().toString(36).slice(2));
+function todayISO(){ const d=new Date(); return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10); }
+function save(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); render(); }
+function val(id){ return Number($(id).value)||0; }
+function fillSelect(id, arr){ const el=$(id); if(!el) return; el.innerHTML=arr.map(x=>`<option>${x}</option>`).join(''); }
+function show(id){
+  document.querySelectorAll('main>section.panel').forEach(x=>x.classList.add('hidden'));
+  const el=$(id); if(el) el.classList.remove('hidden');
+  if(id==='sale') updateSalePrice();
+  if(id==='purchase') updatePurchasePrice();
+  if(id==='weekly') renderWeekly();
+  if(id==='customers') renderCustomersEditor();
+  if(id==='supplier') renderSupplierEditor();
+  if(id==='print') renderPrintOptions();
+  if(id==='records') renderRecords();
+}
+function updateSalePrice(){
+  const c=$('saleCustomer').value, p=$('saleProduct').value;
+  const price=data.prices[c]?.[p] ?? 0;
+  $('salePrice').value=price;
+  $('saleHint').textContent=`تكلفة الشراء: ${data.costs[p]||0} دج للوحدة — ربح الوحدة: ${price-(data.costs[p]||0)} دج`;
+}
+function addSale(){
+  const c=$('saleCustomer').value, p=$('saleProduct').value, q=val('saleQty'), price=val('salePrice');
+  if(q<=0||price<0) return alert('أدخل كمية وسعراً صحيحين');
+  addEntry('sale',{customer:c,product:p,qty:q,price,total:q*price,cost:(data.costs[p]||0)*q});
+  show('records');
+}
+function updatePurchasePrice(){ $('purchasePrice').value=data.costs[$('purchaseProduct').value]||0; }
+function addPurchase(){
+  const p=$('purchaseProduct').value, q=val('purchaseQty'), price=val('purchasePrice');
+  if(q<=0||price<0) return alert('أدخل كمية وسعراً صحيحين');
+  addEntry('purchase',{product:p,qty:q,price,total:q*price});
+  show('records');
+}
+function addReceipt(){
+  const c=$('receiptCustomer').value, a=val('receiptAmount');
+  if(a<=0) return alert('أدخل مبلغاً صحيحاً');
+  addEntry('receipt',{customer:c,amount:a});
+  show('records');
+}
+function addPayment(){
+  const a=val('paymentAmount');
+  if(a<=0) return alert('أدخل مبلغاً صحيحاً');
+  addEntry('payment',{amount:a});
+  show('records');
+}
+function addExpense(){
+  const name=$('expenseName').value.trim(), a=val('expenseAmount');
+  if(!name||a<=0) return alert('أدخل نوع المصروف والمبلغ');
+  addEntry('expense',{name,amount:a});
+  show('records');
+}
+function addEntry(type,fields){
+  data.entries.unshift({id:uid(),type,date:new Date().toLocaleString('ar-DZ'),iso:todayISO(),...fields});
+  save();
+}
+function balances(){
+  const b={}; data.customers.forEach(c=>b[c]=0);
+  let supplier=0, profit=0, expenses=0;
+  data.entries.forEach(e=>{
+    if(e.type==='sale'){ b[e.customer]=(b[e.customer]||0)+e.total; profit+=e.total-(e.cost||0); }
+    else if(e.type==='receipt'){ b[e.customer]=(b[e.customer]||0)-e.amount; }
+    else if(e.type==='purchase'){ supplier+=e.total; }
+    else if(e.type==='payment'){ supplier-=e.amount; }
+    else if(e.type==='expense'){ expenses+=e.amount; }
+  });
+  const bWithOld={};
+  data.customers.forEach(c=>{ bWithOld[c]=(b[c]||0)+Number(data.oldDebt?.[c]?.owedByCustomer||0); });
+  const supplierBalance=supplier+Number(data.supplierOldDebt||0);
+  return {b,bWithOld,supplier,supplierBalance,profit,expenses};
+}
+function render(){
+  const x=balances();
+  const due=Object.values(x.bWithOld).reduce((a,v)=>a+v,0);
+  $('profit').textContent=money(x.profit);
+  $('receivables').textContent=money(due);
+  if(x.supplierBalance>=0){
+    $('payables').textContent=money(x.supplierBalance);
+    $('payables').className='';
+    $('payablesLabel').textContent='المستحق لرابح (أنت مدين له)';
+  } else {
+    $('payables').textContent=money(Math.abs(x.supplierBalance));
+    $('payables').className='green';
+    $('payablesLabel').textContent='رابح يدين لك (دفعت زيادة)';
+  }
+  $('net').textContent=money(x.profit-x.expenses);
+  $('customerBalances').innerHTML=data.customers.map(c=>{
+    const v=x.bWithOld[c]||0;
+    const old=Number(data.oldDebt?.[c]?.owedByCustomer||0);
+    return `<div class="customer" onclick="toggleCustDetails('${c}')" style="cursor:pointer"><span>${c}${old>0?` <span class="badge">دين قديم: ${money(old)}</span>`:''}</span><b class="${v>0?'red':'green'}">${money(v)}</b></div><div id="cust-details-${c.replace(/\s/g,'_')}" class="hidden" style="padding:8px 12px;background:#f8faff;border-radius:8px;margin-bottom:6px;font-size:12px"></div>`;
+  }).join('') + `<div class="customer" style="border-top:2px solid #172b4d;margin-top:8px"><span><b>حساب رابح</b></span><b class="${x.supplierBalance>=0?'red':'green'}">${money(Math.abs(x.supplierBalance))} ${x.supplierBalance>=0?'(عليك)':'(لك)'}</b></div>`;
+  renderRecords();
+  fillSelect('saleCustomer',data.customers);
+  fillSelect('receiptCustomer',data.customers);
+  fillSelect('dailyCustomer',data.customers);
+  fillSelect('saleProduct',data.products);
+  fillSelect('purchaseProduct',data.products);
+  const fc=$('filterCustomer');
+  if(fc){ fc.innerHTML='<option value="">الكل</option>'+data.customers.map(c=>`<option>${c}</option>`).join(''); }
+}
+function toggleCustDetails(c){
+  const id='cust-details-'+c.replace(/\s/g,'_');
+  const el=document.getElementById(id);
+  if(!el) return;
+  if(el.classList.contains('hidden')){
+    const sales=data.entries.filter(e=>e.type==='sale'&&e.customer===c);
+    const receipts=data.entries.filter(e=>e.type==='receipt'&&e.customer===c);
+    const totalS=sales.reduce((v,e)=>v+e.total,0);
+    const totalR=receipts.reduce((v,e)=>v+e.amount,0);
+    const old=Number(data.oldDebt?.[c]?.owedByCustomer||0);
+    el.innerHTML=`<div>الدين القديم: <b>${money(old)}</b></div><div>إجمالي المبيعات: <b class="green">${money(totalS)}</b></div><div>إجمالي المدفوع: <b>${money(totalR)}</b></div><div>المتبقي عليه: <b class="red">${money(old+totalS-totalR)}</b></div>`;
+    el.classList.remove('hidden');
+  } else el.classList.add('hidden');
+}
+function renderRecords(){
+  const typeF=$('filterType')?.value||'';
+  const custF=$('filterCustomer')?.value||'';
+  const textF=($('filterText')?.value||'').trim();
+  let rows=data.entries;
+  if(typeF) rows=rows.filter(e=>e.type===typeF);
+  if(custF) rows=rows.filter(e=>e.customer===custF);
+  if(textF){
+    const t=textF.toLowerCase();
+    rows=rows.filter(e=>[e.customer,e.product,e.name,''].join(' ').toLowerCase().includes(t));
+  }
+  $('recordsList').innerHTML=rows.length?rows.map(e=>{
+    let title='',amount='',cls='';
+    if(e.type==='sale'){
+      if(e.items&&e.items.length) title=`بيع — ${e.customer}: `+e.items.map(it=>`${it.product} (${it.qty})`).join(' + ');
+      else title=`بيع ${e.product} — ${e.customer} (${e.qty})`;
+      amount=money(e.total); cls='green';
+    }
+    if(e.type==='purchase'){ title=`شراء ${e.product} من رابح (${e.qty})`; amount=money(e.total); cls='red'; }
+    if(e.type==='receipt'){ title=`قبض من ${e.customer}`; amount=money(e.amount); cls='green'; }
+    if(e.type==='payment'){ title='دفع لرابح'; amount=money(e.amount); cls='red'; }
+    if(e.type==='expense'){ title=`مصروف: ${e.name}`; amount=money(e.amount); cls='red'; }
+    return `<div class="entry"><div>${title}<small>${e.date}</small></div><div class="row"><span class="amount ${cls}">${amount}</span><button class="danger mini" onclick="deleteEntry('${e.id}')">حذف</button></div></div>`;
+  }).join(''):'<div class="empty">لا توجد عمليات مطابقة.</div>';
+}
+function deleteEntry(id){
+  if(!confirm('حذف هذه العملية؟')) return;
+  data.entries=data.entries.filter(e=>e.id!==id);
+  save();
+}
+  
+function addDailyLine(){
+  const wrap=document.createElement('div');
+  wrap.className='formgrid daily-line';
+  wrap.style.marginTop='8px';
+  wrap.innerHTML=`<div><label>المنتج</label><select class="dprod" onchange="updateDailyTotal()">${data.products.map(p=>`<option>${p}</option>`).join('')}</select></div><div><label>الكمية</label><input class="dqty" type="number" min="1" value="1" oninput="updateDailyTotal()"></div><div style="grid-column:1/-1"><button class="danger mini" type="button" onclick="this.closest('.daily-line').remove();updateDailyTotal()">حذف السطر</button></div>`;
+  $('dailyLines').appendChild(wrap);
+  updateDailyTotal();
+}
+function updateDailyTotal(){
+  const c=$('dailyCustomer').value;
+  let total=0;
+  document.querySelectorAll('.daily-line').forEach(row=>{
+    const p=row.querySelector('.dprod').value;
+    const q=Number(row.querySelector('.dqty').value)||0;
+    total+=q*(data.prices[c]?.[p]||0);
+  });
+  $('dailyTotal').textContent=money(total);
+}
+function saveDailySales(){
+  const c=$('dailyCustomer').value;
+  const d=$('dailyDate').value;
+  if(!d) return alert('اختر تاريخ المبيعات');
+  const lines=[...document.querySelectorAll('.daily-line')];
+  if(!lines.length) return alert('أضف منتجاً واحداً على الأقل');
+  const items=[];
+  let totalSale=0,totalCost=0;
+  for(const row of lines){
+    const p=row.querySelector('.dprod').value;
+    const q=Number(row.querySelector('.dqty').value);
+    if(q<=0) return alert('تحقق من الكميات');
+    const price=data.prices[c]?.[p];
+    if(price==null) return alert(`سعر ${p} غير محدد لـ ${c}`);
+    const total=q*price;
+    const cost=(data.costs[p]||0)*q;
+    totalSale+=total; totalCost+=cost;
+    items.push({product:p,qty:q,price,total,cost});
+  }
+  const paid=Number($('dailyPaid').value)||0;
+  data.entries.unshift({
+    id:uid(),type:'sale',
+    date:d+' — '+new Date().toLocaleTimeString('ar-DZ',{hour:'2-digit',minute:'2-digit'}),
+    iso:d,customer:c,items,total:totalSale,cost:totalCost,
+    product:items.map(it=>it.product).join(' + '),
+    qty:items.reduce((v,it)=>v+it.qty,0),price:0
+  });
+  if(paid>0){
+    data.entries.unshift({
+      id:uid(),type:'receipt',
+      date:d+' — '+new Date().toLocaleTimeString('ar-DZ',{hour:'2-digit',minute:'2-digit'}),
+      iso:d,customer:c,amount:paid
+    });
+  }
+  save();
+  alert('تم حفظ مبيعات '+c+' لهذا اليوم'+(paid>0?' مع تسجيل دفعة '+money(paid):''));
+  show('records');
+}
+function weekRange(chosen){
+  const d=new Date((chosen||todayISO())+'T12:00:00');
+  const day=(d.getDay()+6)%7;
+  const start=new Date(d); start.setDate(d.getDate()-day);
+  const end=new Date(start); end.setDate(start.getDate()+6);
+  const iso=x=>new Date(x.getTime()-x.getTimezoneOffset()*60000).toISOString().slice(0,10);
+  return {a:iso(start),z:iso(end),start,end};
+}
+function dayName(iso){
+  const names=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+  return names[new Date(iso+'T12:00:00').getDay()];
+}
+function renderWeekly(){
+  const chosen=$('weekDate').value||todayISO();
+  const {a,z}=weekRange(chosen);
+  const inWeek=data.entries.filter(e=>(e.iso||e.date.slice(0,10))>=a&&(e.iso||e.date.slice(0,10))<=z);
+  const sales=inWeek.filter(e=>e.type==='sale');
+  const purchases=inWeek.filter(e=>e.type==='purchase');
+  const receipts=inWeek.filter(e=>e.type==='receipt');
+  const payments=inWeek.filter(e=>e.type==='payment');
+  const expenses=inWeek.filter(e=>e.type==='expense');
+  const totalSales=sales.reduce((v,e)=>v+e.total,0);
+  const totalCost=sales.reduce((v,e)=>v+(e.cost||0),0);
+  const profit=totalSales-totalCost;
+  const totalExpenses=expenses.reduce((v,e)=>v+e.amount,0);
+  const netProfit=profit-totalExpenses;
+  const totalPurchases=purchases.reduce((v,e)=>v+e.total,0);
+  const totalPayments=payments.reduce((v,e)=>v+e.amount,0);
+  const totalReceipts=receipts.reduce((v,e)=>v+e.amount,0);
+  const allBal=balances();
+  const totalReceivable=Object.values(allBal.bWithOld).reduce((a,v)=>a+v,0);
+  const supBal=allBal.supplierBalance;
+  const byCust={};
+  data.customers.forEach(c=>byCust[c]={qty:0,total:0,paid:0});
+  sales.forEach(e=>{ if(byCust[e.customer]){byCust[e.customer].qty+=e.qty; byCust[e.customer].total+=e.total;} });
+  receipts.forEach(e=>{ if(byCust[e.customer]) byCust[e.customer].paid+=e.amount; });
+  const supQty={};
+  purchases.forEach(e=>{ supQty[e.product]=(supQty[e.product]||0)+e.qty; });
+
+  const acc=(id,title,body,open)=>`<div class="acc ${open?'open':''}" id="acc-${id}"><div class="acc-head" onclick="toggleAcc('${id}')"><span>${title}</span><span class="arrow">▼</span></div><div class="acc-body">${body}</div></div>`;
+
+  const bodyProfit=`
+    <div class="customer"><span>إجمالي المبيعات</span><b>${money(totalSales)}</b></div>
+    <div class="customer"><span>تكلفة البضاعة (شراء)</span><b class="red">${money(totalCost)}</b></div>
+    <div class="customer"><span>ربح المبيعات</span><b class="green">${money(profit)}</b></div>
+    <div class="customer"><span>المصاريف</span><b class="red">${money(totalExpenses)}</b></div>
+    <div class="customer"><span><b>الربح الصافي</b></span><b class="big ${netProfit>=0?'green':'red'}">${money(netProfit)}</b></div>
+  `;
+
+  const bodyCust=`
+    ${data.customers.map(c=>{
+      const v=allBal.bWithOld[c]||0;
+      const old=Number(data.oldDebt?.[c]?.owedByCustomer||0);
+      return `<div class="customer"><span>${c}${old>0?` <span class="badge">قديم: ${money(old)}</span>`:''}</span><b class="${v>0?'red':'green'}">${money(v)}</b></div>`;
+    }).join('')}
+    <div class="customer" style="border-top:2px solid #172b4d"><span><b>إجمالي ما يدينون لك</b></span><b class="red">${money(totalReceivable)}</b></div>
+  `;
+
+  const bodySup=`
+    <div class="customer"><span>اشتريت من رابح هذا الأسبوع</span><b>${money(totalPurchases)}</b></div>
+    <div class="customer"><span>دفعت له هذا الأسبوع</span><b class="green">${money(totalPayments)}</b></div>
+    ${Number(data.supplierOldDebt||0)>0?`<div class="customer"><span>دين قديم لرابح</span><b class="red">${money(data.supplierOldDebt)}</b></div>`:''}
+    <div class="customer"><span>${supBal>=0?'المتبقي لرابح (أنت مدين له)':'رابح يدين لك (دفعت زيادة)'}</span><b class="${supBal>=0?'red':'green'}">${money(Math.abs(supBal))}</b></div>
+    ${Object.keys(supQty).length?`<div class="hint">تفصيل الشراء هذا الأسبوع: ${Object.entries(supQty).map(([p,q])=>`${p}: ${q}`).join(' — ')}</div>`:''}
+  `;
+
+  const bodyTable=`
+    <table style="width:100%;border-collapse:collapse;font-size:13px">
+      <tr style="background:#eef2ff"><th style="text-align:right;padding:6px">المطعم</th><th style="text-align:right;padding:6px">كمية</th><th style="text-align:right;padding:6px">المبيعات</th><th style="text-align:right;padding:6px">دفع</th><th style="text-align:right;padding:6px">متبقي</th></tr>
+      ${data.customers.map(c=>{
+        const x=byCust[c]; const rem=x.total-x.paid;
+        return `<tr><td style="padding:6px">${c}</td><td style="padding:6px">${x.qty}</td><td style="padding:6px">${money(x.total)}</td><td style="padding:6px">${money(x.paid)}</td><td style="padding:6px" class="${rem>0?'red':'green'}"><b>${money(rem)}</b></td></tr>`;
+      }).join('')}
+    </table>
+  `;
+
+  const bodyReceipt=`
+    <div class="customer"><span>إجمالي المقبوض من المطاعم</span><b class="green">${money(totalReceipts)}</b></div>
+  `;
+
+  const bodyNet=`
+    <div class="customer"><span>ما يدينون لك</span><b class="green">${money(totalReceivable)}</b></div>
+    <div class="customer"><span>${supBal>=0?'ما أنت مدين به لرابح':'ما لدي عند رابح'}</span><b class="${supBal>=0?'red':'green'}">${money(Math.abs(supBal))}</b></div>
+    <div class="customer" style="border-top:2px solid #172b4d"><span><b>صافي لك</b></span><b class="big ${(totalReceivable-supBal)>=0?'green':'red'}">${money(totalReceivable-supBal)}</b></div>
+  `;
+
+  $('weeklySummary').innerHTML=`
+    <div class="hint">الأسبوع من ${a} إلى ${z}</div>
+    ${acc('profit','💰 كم جنيت هذا الأسبوع؟',bodyProfit,true)}
+    ${acc('cust','📥 كم يدين لك المطاعم؟',bodyCust,false)}
+    ${acc('sup','📤 حساب رابح',bodySup,false)}
+    ${acc('table','📊 ملخص كل مطعم هذا الأسبوع',bodyTable,false)}
+    ${acc('receipt','💵 ملخص القبض هذا الأسبوع',bodyReceipt,false)}
+    ${acc('net','📌 صافي مركزك المالي',bodyNet,false)}
+  `;
+}
+function toggleAcc(id){
+  const el=document.getElementById('acc-'+id);
+  if(el) el.classList.toggle('open');
+}
+  
+function renderCustomersEditor(){
+  let html=data.customers.map((c,i)=>{
+    const old=Number(data.oldDebt?.[c]?.owedByCustomer||0);
+    return `<div style="border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px">
+      <div class="row"><input value="${c}" onchange="renameCustomer(${i}, this.value)" placeholder="اسم المطعم"><button class="danger mini" onclick="removeCustomer(${i})">حذف</button></div>
+      <label>الدين القديم (المطعم يدين لي به من قبل)</label>
+      <input type="number" min="0" value="${old}" onchange="setOldDebt('${c}', this.value)">
+      <div class="hint">أسعار البيع لهذا المطعم:</div>
+      ${data.products.map(p=>{
+        const v=data.prices[c]?.[p]??0;
+        return `<div class="row" style="margin-top:4px"><span style="min-width:90px">${p}</span><input type="number" value="${v}" onchange="setPrice('${c}','${p}', this.value)"></div>`;
+      }).join('')}
+    </div>`;
+  }).join('');
+  $('customersEditor').innerHTML=html;
+}
+function renameCustomer(i,v){
+  v=v.trim(); if(!v) return;
+  const old=data.customers[i];
+  data.customers[i]=v;
+  if(data.prices[old]){ data.prices[v]=data.prices[old]; delete data.prices[old]; }
+  if(data.oldDebt&&data.oldDebt[old]!=null){ data.oldDebt[v]=data.oldDebt[old]; delete data.oldDebt[old]; }
+  data.entries.forEach(e=>{ if(e.customer===old) e.customer=v; });
+  save(); renderCustomersEditor();
+}
+function removeCustomer(i){
+  if(!confirm('حذف هذا المطعم؟ العمليات المرتبطة به تبقى في السجل.')) return;
+  data.customers.splice(i,1);
+  save(); renderCustomersEditor();
+}
+function setOldDebt(c,v){
+  if(!data.oldDebt) data.oldDebt={};
+  data.oldDebt[c]={owedByCustomer:Number(v)||0};
+  save();
+}
+function setPrice(c,p,v){
+  if(!data.prices[c]) data.prices[c]={};
+  data.prices[c][p]=Number(v)||0;
+  save();
+}
+function addCustomerRow(){
+  const name=prompt('اسم المطعم الجديد:');
+  if(!name) return;
+  const n=name.trim();
+  data.customers.push(n);
+  data.prices[n]={};
+  data.products.forEach(p=>data.prices[n][p]=0);
+  save(); renderCustomersEditor();
+}
+function renderSupplierEditor(){
+  $('supOldDebt').value=data.supplierOldDebt||0;
+  const bal=balances().supplierBalance;
+  $('supplierOldSummary').innerHTML=bal>=0?`حسابك الحالي مع رابح: أنت مدين له بـ <b class="red">${money(bal)}</b>`:`حسابك الحالي مع رابح: رابح يدين لك بـ <b class="green">${money(Math.abs(bal))}</b> (دفعت زيادة)`;
+  $('productsEditor').innerHTML=data.products.map((p,i)=>`<div class="row" style="margin-bottom:6px"><input value="${p}" onchange="renameProduct(${i}, this.value)"><input type="number" value="${data.costs[p]||0}" onchange="setCost('${p}', this.value)" placeholder="سعر الشراء" style="max-width:130px"><button class="danger mini" onclick="removeProduct(${i})">حذف</button></div>`).join('');
+}
+function saveSupplierOld(){
+  data.supplierOldDebt=Number($('supOldDebt').value)||0;
+  save(); renderSupplierEditor();
+  alert('تم الحفظ ✅');
+}
+function renameProduct(i,v){
+  v=v.trim(); if(!v) return;
+  const old=data.products[i];
+  data.products[i]=v;
+  if(data.costs[old]!=null){ data.costs[v]=data.costs[old]; delete data.costs[old]; }
+  Object.keys(data.prices).forEach(c=>{ if(data.prices[c][old]!=null){ data.prices[c][v]=data.prices[c][old]; delete data.prices[c][old]; } });
+  data.entries.forEach(e=>{ if(e.product===old) e.product=v; });
+  save(); renderSupplierEditor();
+}
+function removeProduct(i){
+  if(!confirm('حذف هذا المنتج؟')) return;
+  data.products.splice(i,1);
+  save(); renderSupplierEditor();
+}
+function setCost(p,v){ data.costs[p]=Number(v)||0; save(); }
+function addProductRow(){
+  const name=prompt('اسم المنتج الجديد:');
+  if(!name) return;
+  const n=name.trim();
+  data.products.push(n);
+  data.costs[n]=0;
+  data.customers.forEach(c=>{ if(!data.prices[c]) data.prices[c]={}; data.prices[c][n]=0; });
+  save(); renderSupplierEditor();
+}
+function renderPrintOptions(){
+  const mode=$('printMode').value;
+  $('printWeeklyWrap').classList.toggle('hidden',mode!=='weekly');
+  $('printTotalWrap').classList.toggle('hidden',mode!=='total');
+  const sel=$('printTarget');
+  const opts=['<option value="__supplier__">رابح (المورد)</option>'];
+  data.customers.forEach(c=>opts.push(`<option value="${c}">${c}</option>`));
+  sel.innerHTML=opts.join('');
+  if(!$('printWeekDate').value) $('printWeekDate').value=todayISO();
+}
+function generatePrint(){
+  const mode=$('printMode').value;
+  const target=$('printTarget').value;
+  if(mode==='weekly') generateWeeklyPrint(target);
+  else generateTotalPrint(target);
+}
+function groupByDay(entries){
+  const days={};
+  entries.forEach(e=>{
+    const d=e.iso||e.date.slice(0,10);
+    if(!days[d]) days[d]=[];
+    days[d].push(e);
+  });
+  Object.keys(days).forEach(d=>{ days[d].sort((x,y)=>(x.date||'').localeCompare(y.date||'')); });
+  return days;
+}
+function renderDaysTable(days){
+  const sortedDates=Object.keys(days).sort();
+  let html='';
+  sortedDates.forEach(d=>{
+    const items=days[d];
+    html+=`<div class="day-block"><div class="day-header">📅 ${dayName(d)} ${d}</div><table><tr><th>البيان</th><th>الكمية</th><th>السعر</th><th>المجموع</th></tr>`;
+    let dayTotal=0,dayPaid=0;
+    items.forEach(e=>{
+      if(e.type==='sale'||e.type==='purchase'){
+        if(e.items&&e.items.length){
+          e.items.forEach(it=>{ dayTotal+=it.total; html+=`<tr><td>${it.product}</td><td>${it.qty}</td><td>${money(it.price)}</td><td>${money(it.total)}</td></tr>`; });
+        } else {
+          dayTotal+=e.total;
+          html+=`<tr><td>${e.product}</td><td>${e.qty}</td><td>${money(e.price)}</td><td>${money(e.total)}</td></tr>`;
+        }
+      } else if(e.type==='receipt'||e.type==='payment'){
+        dayPaid+=e.amount;
+        html+=`<tr><td>دفعة</td><td>-</td><td>-</td><td>(${money(e.amount)})</td></tr>`;
+      }
+    });
+    html+=`</table><div class="day-total">مجموع اليوم: ${money(dayTotal)}${dayPaid>0?' — دفع: '+money(dayPaid):''}</div></div>`;
+  });
+  return html;
+}
+function generateWeeklyPrint(target){
+  const chosen=$('printWeekDate').value||todayISO();
+  const {a,z}=weekRange(chosen);
+  const inRange=e=>{ const d=e.iso||e.date.slice(0,10); return d>=a&&d<=z; };
+  if(target==='__supplier__'){
+    const purchases=data.entries.filter(e=>e.type==='purchase'&&inRange(e));
+    const payments=data.entries.filter(e=>e.type==='payment'&&inRange(e));
+    if(!purchases.length&&!payments.length){ $('printPreview').innerHTML='<div class="empty">هذا الأسبوع فارغ — لا توجد عمليات لرابح.</div>'; $('printArea').innerHTML=''; return; }
+    const days=groupByDay(purchases.concat(payments));
+    let html=`<div class="print-sheet"><h1>كشف حساب — رابح (المورد)</h1><div class="sub">الأسبوع من ${a} إلى ${z} — ${new Date().toLocaleDateString('ar-DZ')}</div>`;
+    html+=renderDaysTable(days);
+    const totalP=purchases.reduce((v,e)=>v+e.total,0);
+    const totalPaid=payments.reduce((v,e)=>v+e.amount,0);
+    const remaining=totalP-totalPaid;
+    html+=`<table class="totals"><tr><td class="lbl">إجمالي الشراء هذا الأسبوع</td><td class="val">${money(totalP)}</td></tr><tr><td class="lbl">دفعت لرابح هذا الأسبوع</td><td class="val">${money(totalPaid)}</td></tr><tr class="final"><td class="lbl">${remaining>=0?'المتبقي من الأسبوع':'رابح يدين لك (دفعت زيادة)'}</td><td class="val">${money(Math.abs(remaining))}</td></tr></table>`;
+    if(Number(data.supplierOldDebt||0)>0) html+=`<div class="old-debt">دين قديم لرابح (من قبل التطبيق): <b>${money(data.supplierOldDebt)}</b></div>`;
+    html+=`<div class="thanks">شكراً لتعاملكم معنا 🌹</div></div>`;
+    showPrint(html);
+  } else {
+    const c=target;
+    const sales=data.entries.filter(e=>e.type==='sale'&&e.customer===c&&inRange(e));
+    const receipts=data.entries.filter(e=>e.type==='receipt'&&e.customer===c&&inRange(e));
+    if(!sales.length&&!receipts.length){ $('printPreview').innerHTML='<div class="empty">هذا الأسبوع فارغ — لا توجد عمليات لهذا المطعم.</div>'; $('printArea').innerHTML=''; return; }
+    const days=groupByDay(sales.concat(receipts));
+    let html=`<div class="print-sheet"><h1>كشف حساب — ${c}</h1><div class="sub">الأسبوع من ${a} إلى ${z} — ${new Date().toLocaleDateString('ar-DZ')}</div>`;
+    html+=renderDaysTable(days);
+    const totalS=sales.reduce((v,e)=>v+e.total,0);
+    const totalR=receipts.reduce((v,e)=>v+e.amount,0);
+    const remaining=totalS-totalR;
+    html+=`<table class="totals"><tr><td class="lbl">إجمالي المبيعات هذا الأسبوع</td><td class="val">${money(totalS)}</td></tr><tr><td class="lbl">دفع لي هذا الأسبوع</td><td class="val">${money(totalR)}</td></tr><tr class="final"><td class="lbl">المتبقي من الأسبوع</td><td class="val">${money(remaining)}</td></tr></table>`;
+    const old=Number(data.oldDebt?.[c]?.owedByCustomer||0);
+    if(old>0) html+=`<div class="old-debt">دين قديم على المطعم (من قبل التطبيق): <b>${money(old)}</b></div>`;
+    html+=`<div class="thanks">شكراً لتعاملكم معنا 🌹</div></div>`;
+    showPrint(html);
+  }
+}
+function generateTotalPrint(target){
+  if(target==='__supplier__'){
+    const purchases=data.entries.filter(e=>e.type==='purchase');
+    const payments=data.entries.filter(e=>e.type==='payment');
+    const totalP=purchases.reduce((v,e)=>v+e.total,0);
+    const totalPaid=payments.reduce((v,e)=>v+e.amount,0);
+    const oldDebt=Number(data.supplierOldDebt||0);
+    const balance=oldDebt+totalP-totalPaid;
+    const html=`<div class="print-sheet"><h1>كشف إجمالي — رابح (المورد)</h1><div class="sub">كل الفترات — ${new Date().toLocaleDateString('ar-DZ')}</div><table class="totals"><tr><td class="lbl">دين قديم لرابح (أنا مدين له من قبل)</td><td class="val">${money(oldDebt)}</td></tr><tr><td class="lbl">إجمالي المشتريات</td><td class="val">${money(totalP)}</td></tr><tr><td class="lbl">إجمالي ما دفعته</td><td class="val">(${money(totalPaid)})</td></tr><tr class="final"><td class="lbl">${balance>=0?'إجمالي ما أنا مدين به لرابح':'إجمالي ما لدي عند رابح (هو مدين لي)'}</td><td class="val">${money(Math.abs(balance))}</td></tr></table><div class="thanks">شكراً لتعاملكم معنا 🌹</div></div>`;
+    showPrint(html);
+  } else {
+    const c=target;
+    const sales=data.entries.filter(e=>e.type==='sale'&&e.customer===c);
+    const receipts=data.entries.filter(e=>e.type==='receipt'&&e.customer===c);
+    const totalS=sales.reduce((v,e)=>v+e.total,0);
+    const totalR=receipts.reduce((v,e)=>v+e.amount,0);
+    const old=Number(data.oldDebt?.[c]?.owedByCustomer||0);
+    const remaining=old+totalS-totalR;
+    const html=`<div class="print-sheet"><h1>كشف إجمالي — ${c}</h1><div class="sub">كل الفترات — ${new Date().toLocaleDateString('ar-DZ')}</div><table class="totals"><tr><td class="lbl">الدين القديم (من قبل التطبيق)</td><td class="val">${money(old)}</td></tr><tr><td class="lbl">إجمالي المبيعات</td><td class="val">${money(totalS)}</td></tr><tr><td class="lbl">إجمالي ما دفعه</td><td class="val">(${money(totalR)})</td></tr><tr class="final"><td class="lbl">${remaining>=0?'إجمالي ما يدين لي به':'دفع زيادة (لي عنده)'}</td><td class="val">${money(Math.abs(remaining))}</td></tr></table><div class="thanks">شكراً لتعاملكم معنا 🌹</div></div>`;
+    showPrint(html);
+  }
+}
+function showPrint(html){
+  $('printPreview').innerHTML=`<button class="primary no-print" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>`+html;
+  $('printArea').innerHTML=html;
+  setTimeout(()=>window.print(),300);
+}
+function exportData(){
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='نسخة-حساباتي-التجارية-'+todayISO()+'.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+function importData(ev){
+  const f=ev.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const d=JSON.parse(r.result);
+      if(!d||!Array.isArray(d.entries)) throw new Error('bad');
+      d.entries=d.entries.filter(e=>e&&e.type&&e.id);
+      data=Object.assign({},JSON.parse(JSON.stringify(DEFAULT_DATA)),d);
+      save();
+      alert('تم استيراد النسخة بنجاح ✅');
+    }catch(e){ alert('الملف غير صالح ❌'); }
+  };
+  r.readAsText(f);
+  ev.target.value='';
+}
+function clearData(){
+  if(confirm('هل أنت متأكد؟ سيتم مسح كل العمليات من هذا المتصفح.')){
+    data=JSON.parse(JSON.stringify(DEFAULT_DATA));
+    save();
+  }
+}
+function init(){
+  fillSelect('saleCustomer',data.customers);
+  fillSelect('receiptCustomer',data.customers);
+  fillSelect('dailyCustomer',data.customers);
+  fillSelect('saleProduct',data.products);
+  fillSelect('purchaseProduct',data.products);
+  $('dailyCustomer').addEventListener('change',updateDailyTotal);
+  $('saleCustomer').addEventListener('change',updateSalePrice);
+  $('saleProduct').addEventListener('change',updateSalePrice);
+  $('purchaseProduct').addEventListener('change',updatePurchasePrice);
+  $('dailyDate').value=todayISO();
+  $('weekDate').value=todayISO();
+  addDailyLine();
+  render();
+  updateSalePrice();
+  updatePurchasePrice();
+  renderWeekly();
+  if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
+}
+init();
+</script>
+</body>
+</html>
