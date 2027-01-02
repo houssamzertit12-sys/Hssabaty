@@ -67,7 +67,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:18px}
 @media(max-width:420px){.metric strong{font-size:17px}.formgrid{grid-template-columns:1fr}}
 @media print{
   body{background:white}
-  header,.actions,.no-print,footer{display:none!important}
+  header,.actions,.no-print,footer,.metrics,main>section.panel:not(#printArea){display:none!important}}
   .panel{page-break-inside:avoid;border:0;padding:0}
   #printArea{display:block!important}
 }
