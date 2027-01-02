@@ -877,48 +877,7 @@ document.addEventListener('DOMContentLoaded', function(){
   if(dd) dd.setAttribute('max', today);
   if(wd) wd.setAttribute('max', today);
 }); 
-  /* ===== إغلاق تلقائي للأقسام الأخرى ===== */
-(function(){
-  // انتظر تحميل الصفحة
-  setTimeout(function(){
-    // احفظ الدالة الأصلية
-    const originalShow = window.show;
-    
-    // استبدلها بنسخة جديدة
-    window.show = function(id){
-      // 1) إخفاء كل الأقسام
-      document.querySelectorAll('main > section.panel').forEach(function(el){
-        el.classList.add('hidden');
-      });
-      
-      // 2) إطفاء كل الأزرار
-      document.querySelectorAll('.action').forEach(function(b){
-        b.classList.remove('active-btn');
-      });
-      
-      // 3) إظهار القسم المطلوب
-      const el = document.getElementById(id);
-      if(!el) return;
-      el.classList.remove('hidden');
-      
-      // 4) إضاءة الزر المطلوب وإظهار القسم تحته مباشرة
-      const btn = document.querySelector('.action[data-target="' + id + '"]');
-      if(btn){
-        btn.classList.add('active-btn');
-        btn.insertAdjacentElement('afterend', el);
-      }
-      
-      // 5) استدعاء الدوال المساعدة
-      if(id === 'sale') updateSalePrice();
-      if(id === 'purchase') updatePurchasePrice();
-      if(id === 'weekly') renderWeekly();
-      if(id === 'customers') renderCustomersEditor();
-      if(id === 'supplier') renderSupplierEditor();
-      if(id === 'print') renderPrintOptions();
-      if(id === 'records') renderRecords();
-    };
-  }, 500);
-})();
+
   init();
 </script>
 </body>
