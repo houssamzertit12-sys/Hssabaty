@@ -287,21 +287,25 @@ function val(id){return Number($(id).value)||0;}
 function fillSelect(id,arr){const el=$(id);if(!el)return;el.innerHTML=arr.map(x=>`<option>${x}</option>`).join('');}
 
 function show(id){
-  const el=$(id);
+  const target=document.getElementById(id);
   const btn=document.querySelector(`.action[data-target="${id}"]`);
-  if(!el) return;
-  if(!el.classList.contains('hidden')){
-    el.classList.add('hidden');
+  if(!target) return;
+  if(!target.classList.contains('hidden')){
+    target.classList.add('hidden');
     if(btn) btn.classList.remove('active-btn');
     return;
   }
-  document.querySelectorAll('main>section.panel').forEach(x=>{x.classList.add('hidden');const f=document.querySelector('main footer');if(f&&x.nextElementSibling!==f){document.querySelector('main').insertBefore(x,f);}});
+  const main=document.querySelector('main');
+  const footer=main.querySelector('footer');
+  document.querySelectorAll('main>section.panel').forEach(x=>{
+    x.classList.add('hidden');
+    if(footer && x.parentElement!==main) main.insertBefore(x, footer);
+  });
   document.querySelectorAll('.action').forEach(b=>b.classList.remove('active-btn'));
-  el.classList.remove('hidden');
-  document.querySelectorAll('main>section.panel').forEach(x=>{if(x.id!==id)x.classList.add('hidden');});
+  target.classList.remove('hidden');
   if(btn){
     btn.classList.add('active-btn');
-    btn.insertAdjacentElement('afterend', el);
+    btn.insertAdjacentElement('afterend', target);
   }
   if(id==='sale') updateSalePrice();
   if(id==='purchase') updatePurchasePrice();
