@@ -298,6 +298,7 @@ function show(id){
   document.querySelectorAll('main>section.panel').forEach(x=>{x.classList.add('hidden');const f=document.querySelector('main footer');if(f&&x.nextElementSibling!==f){document.querySelector('main').insertBefore(x,f);}});
   document.querySelectorAll('.action').forEach(b=>b.classList.remove('active-btn'));
   el.classList.remove('hidden');
+  document.querySelectorAll('main>section.panel').forEach(x=>{if(x.id!==id)x.classList.add('hidden');});
   if(btn){
     btn.classList.add('active-btn');
     btn.insertAdjacentElement('afterend', el);
