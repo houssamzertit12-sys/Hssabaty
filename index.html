@@ -290,23 +290,26 @@ function show(id){
   const target=document.getElementById(id);
   const btn=document.querySelector(`.action[data-target="${id}"]`);
   if(!target) return;
+
+  // إذا كان مفتوحاً، أغلقه
   if(!target.classList.contains('hidden')){
     target.classList.add('hidden');
     if(btn) btn.classList.remove('active-btn');
     return;
   }
-  const main=document.querySelector('main');
-  const footer=main.querySelector('footer');
-  document.querySelectorAll('main>section.panel').forEach(x=>{
-    x.classList.add('hidden');
-    if(footer && x.parentElement!==main) main.insertBefore(x, footer);
-  });
+
+  // أغلق كل الأقسام الأخرى وأطفئ الأزرار
+  document.querySelectorAll('main>section.panel').forEach(x=>x.classList.add('hidden'));
   document.querySelectorAll('.action').forEach(b=>b.classList.remove('active-btn'));
+
+  // افتح القسم المطلوب
   target.classList.remove('hidden');
-  if(btn){
-    btn.classList.add('active-btn');
-    btn.insertAdjacentElement('afterend', target);
-  }
+  if(btn) btn.classList.add('active-btn');
+
+  // انزل بالشاشة تلقائياً إلى القسم المفتوح
+  target.scrollIntoView({behavior:'smooth', block:'center'});
+
+  // تحديث البيانات
   if(id==='sale') updateSalePrice();
   if(id==='purchase') updatePurchasePrice();
   if(id==='weekly') renderWeekly();
