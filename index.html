@@ -829,6 +829,54 @@ function addPurchase(){
   alert('تم حفظ الشراء: '+money(totalSum));
   show('records');
 }
+ /* ===== حماية إضافية ===== */
+// 1) منع الضغط المزدوج على أزرار الحفظ
+let _saving=false;
+const _origSaveDaily=saveDailySales;
+window.saveDailySales=function(){
+  if(_saving) return;
+  _saving=true;
+  try{ _origSaveDaily(); } finally { setTimeout(()=>_saving=false, 800); }
+};
+const _origAddSale=addSale;
+window.addSale=function(){
+  if(_saving) return;
+  _saving=true;
+  try{ _origAddSale(); } finally { setTimeout(()=>_saving=false, 800); }
+};
+const _origAddPurchase=addPurchase;
+window.addPurchase=function(){
+  if(_saving) return;
+  _saving=true;
+  try{ _origAddPurchase(); } finally { setTimeout(()=>_saving=false, 800); }
+};
+
+// 2) تحذير عند إغلاق الصفحة إذا كانت هناك بيانات غير محفوظة
+window.addEventListener('beforeunload', function(e){
+  // تحقق إذا كانت هناك أسطر مبيعات يومية غير محفوظة
+  const dailyLines=document.querySelectorAll('.daily-line');
+  let hasUnsaved=false;
+  if(dailyLines.length){
+    dailyLines.forEach(row=>{
+      const qty=Number(row.querySelector('.dqty')?.value)||0;
+      if(qty>0) hasUnsaved=true;
+    });
+  }
+  if(hasUnsaved){
+    e.preventDefault();
+    e.returnValue='';
+    return '';
+  }
+});
+
+// 3) منع التواريخ المستقبلية في "مبيعات اليوم" و"ملخص الأسبوع"
+document.addEventListener('DOMContentLoaded', function(){
+  const today=todayISO();
+  const dd=document.getElementById('dailyDate');
+  const wd=document.getElementById('weekDate');
+  if(dd) dd.setAttribute('max', today);
+  if(wd) wd.setAttribute('max', today);
+}); 
   init();
 </script>
 </body>
